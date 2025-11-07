@@ -210,6 +210,12 @@ test_results/
 temp_processing/
 extraction_results/
 validation_results/
+verification_reports/
+
+# Temporary scripts and cleanup files
+cleanup_database.py
+verify_rules.py
+test_*.py
 
 # Temporary files
 tmp/

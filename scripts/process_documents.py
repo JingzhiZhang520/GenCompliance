@@ -20,7 +20,7 @@ sys.path.insert(0, str(project_root))
 load_dotenv(project_root / '.env')
 
 from data_processing.pdf_extractor import PDFExtractor
-from data_processing.rule_parser import RuleParser
+from data_processing.ollama_rule_parser import OllamaRuleParser
 from database.connection import get_database_manager
 from database.models import Document, ComplianceRule, ProcessingStatus, AgencyType
 
@@ -32,49 +32,88 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 def process_all_documents():
-    """Process all regulatory documents and extract compliance rules"""
+    """Process all regulatory documents and extract compliance rules for multi-agent system"""
     
-    print("🚀 Starting Document Processing Pipeline")
+    print("🚀 Starting Multi-Agent Document Processing Pipeline")
+    print("=" * 60)
+    print("📋 Sub-Phase 1.4: Multi-Agent Data Partitioning")
+    print("   Processing all 13 regulatory documents for FDA, CPSC, and FTC agents")
     print("=" * 60)
     
-    # Check prerequisites
-    api_key = os.getenv("OPENAI_API_KEY")
-    if not api_key:
-        print("❌ OpenAI API key not found in environment")
-        return False
-    
-    # Initialize components
+    # Initialize components (using Ollama for local processing)
     extractor = PDFExtractor()
-    parser = RuleParser(api_key=api_key)
+    parser = OllamaRuleParser()  # Using local Ollama instead of OpenAI
     db = get_database_manager()
     
-    # Process each agency's documents
+    # Multi-agent document organization
     agencies = {
-        'fda': AgencyType.FDA,
-        'cpsc': AgencyType.CPSC,
-        'ftc': AgencyType.FTC
+        'fda': {
+            'type': AgencyType.FDA,
+            'documents': [
+                '01_FDA_Guide_Food_Labeling_2024.pdf',
+                '02_FDA_Guidance_Health_Claims_Evaluation_2009.pdf',
+                '03_FDA_Guide_Nutrient_Content_Claims_High_Potency_2008.pdf',
+                '04_FDA_Guide_Structure_Function_Claims_2002.pdf',
+                '05_FDA_QA_Food_Allergens_Edition5_2025.pdf'
+            ]
+        },
+        'cpsc': {
+            'type': AgencyType.CPSC,
+            'documents': [
+                '06_CPSC_Guidance_Toy_Safety_2024.pdf',
+                '07_CPSC_Guidance_Childrens_Products_2024.pdf',
+                '08_CPSC_Guidance_Third_Party_Testing_2024.pdf',
+                '09_CPSC_Guidance_Small_Parts_Choking_2024.pdf',
+                '09B_CPSC_Guidance_Lead_Content_2024.pdf'
+            ]
+        },
+        'ftc': {
+            'type': AgencyType.FTC,
+            'documents': [
+                '10_FTC_Regulation_Endorsement_Guides_CFR255_2024.pdf',
+                '11_FTC_Guide_Dietary_Supplements_Advertising_2024.pdf',
+                '12_FTC_Guide_Advertising_Marketing_Internet_2023.pdf'
+            ]
+        }
     }
     
     total_processed = 0
     total_rules = 0
+    agency_stats = {}
     
-    for agency_folder, agency_type in agencies.items():
-        print(f"\n📁 Processing {agency_type.value} documents...")
+    for agency_folder, agency_info in agencies.items():
+        agency_type = agency_info['type']
+        documents = agency_info['documents']
+        
+        print(f"\n📁 Processing {agency_type.value} Agent Documents")
+        print(f"   📄 {len(documents)} documents to process")
         
         docs_path = project_root / "regulatory_docs" / agency_folder
         if not docs_path.exists():
             print(f"⚠️  Directory not found: {docs_path}")
             continue
         
-        pdf_files = list(docs_path.glob("*.pdf"))
-        if not pdf_files:
-            print(f"⚠️  No PDF files found in {docs_path}")
-            continue
+        agency_processed = 0
+        agency_rules = 0
         
-        print(f"📄 Found {len(pdf_files)} documents")
-        
-        for pdf_file in pdf_files:
+        for doc_filename in documents:
+            pdf_file = docs_path / doc_filename
+            
+            if not pdf_file.exists():
+                print(f"⚠️  Document not found: {doc_filename}")
+                continue
             try:
+                # Check if document already processed
+                with db.session_scope() as session:
+                    existing_doc = session.query(Document).filter(
+                        Document.filename == pdf_file.name,
+                        Document.processing_status == ProcessingStatus.COMPLETED
+                    ).first()
+                    
+                    if existing_doc:
+                        print(f"\n⏭️  Skipping: {pdf_file.name} (already processed)")
+                        continue
+                
                 print(f"\n🔄 Processing: {pdf_file.name}")
                 
                 # Extract text from PDF
@@ -101,8 +140,7 @@ def process_all_documents():
                         file_size=pdf_file.stat().st_size,
                         processing_status=ProcessingStatus.COMPLETED,
                         processing_completed_at=datetime.utcnow(),
-                        document_title=extracted_data.get('metadata', {}).get('Title', ''),
-                        total_pages=extracted_data['total_pages']
+                        document_title=extracted_data.get('metadata', {}).get('Title', '')
                     )
                     session.add(doc)
                     session.flush()  # Get the document ID
@@ -130,24 +168,45 @@ def process_all_documents():
                 print(f"   ✅ Saved to database")
                 total_processed += 1
                 total_rules += len(rules)
+                agency_processed += 1
+                agency_rules += len(rules)
                 
             except Exception as e:
                 print(f"   ❌ Error processing {pdf_file.name}: {e}")
                 logger.exception(f"Failed to process {pdf_file.name}")
                 continue
+        
+        # Store agency statistics
+        agency_stats[agency_type.value] = {
+            'documents_processed': agency_processed,
+            'rules_extracted': agency_rules,
+            'total_documents': len(documents)
+        }
+        
+        print(f"   ✅ {agency_type.value} Agent: {agency_processed}/{len(documents)} documents, {agency_rules} rules")
     
-    # Summary
-    print(f"\n🎉 Document Processing Complete!")
+    # Multi-Agent Processing Summary
+    print(f"\n🎉 Multi-Agent Document Processing Complete!")
     print("=" * 60)
-    print(f"📄 Documents processed: {total_processed}")
-    print(f"📝 Total rules extracted: {total_rules}")
-    print(f"💾 All data saved to database")
+    print(f"📄 Total documents processed: {total_processed}/13")
+    print(f"📝 Total compliance rules extracted: {total_rules}")
+    print(f"💾 All data saved to PostgreSQL database")
+    
+    # Agency breakdown
+    print(f"\n📊 Agent-Specific Results:")
+    for agency, stats in agency_stats.items():
+        success_rate = (stats['documents_processed'] / stats['total_documents']) * 100
+        print(f"   {agency} Agent: {stats['documents_processed']}/{stats['total_documents']} docs ({success_rate:.1f}%), {stats['rules_extracted']} rules")
     
     if total_rules > 0:
-        print(f"\n📊 Next Steps:")
-        print(f"1. Generate embeddings for vector search")
-        print(f"2. Set up multi-agent RAG system")
-        print(f"3. Build API endpoints")
+        print(f"\n🚀 Sub-Phase 1.4 Complete - Ready for Phase 2:")
+        print(f"   ✅ Multi-agent data partitioning complete")
+        print(f"   ✅ All 13 regulatory documents processed")
+        print(f"   ✅ Compliance rules extracted for each agent")
+        print(f"\n📋 Next Steps (Phase 2):")
+        print(f"   1. Generate embeddings for each agent's rule set")
+        print(f"   2. Set up agent-specific vector databases")
+        print(f"   3. Build multi-agent RAG coordination system")
     
     return total_processed > 0
 

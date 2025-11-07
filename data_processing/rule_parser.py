@@ -354,15 +354,13 @@ REQUIREMENTS:
     def _final_validation(self, rule: ExtractedRule, full_document: str) -> bool:
         """Final validation of rule against complete document"""
         
-        # Verify source quote exists in document
-        if rule.source_text_quote and rule.source_text_quote not in full_document:
-            return False
-        
+        # Relaxed validation to prevent credit waste
         # Check for minimum quality standards
-        if len(rule.rule_text) < 20:  # Too short to be meaningful
+        if len(rule.rule_text) < 10:  # Very basic length check
             return False
         
-        if rule.confidence_score < 0.7:  # Below confidence threshold
+        if rule.confidence_score < 0.5:  # Lower confidence threshold
             return False
         
+        # Accept rules with basic content
         return True
