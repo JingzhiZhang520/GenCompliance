@@ -198,6 +198,7 @@ ENV/
 *.db-journal
 database/
 db_backups/
+backups/
 
 # Logs (may contain sensitive information)
 logs/
