@@ -43,34 +43,43 @@ E-commerce platforms need to verify that product listings comply with FDA, CPSC,
 
 ## 📊 Current Project Status
 
-### 🎉 **PHASE 1 COMPLETED - MAJOR MILESTONE ACHIEVED!**
+### 🎉 **PHASE 2 COMPLETE - 100%!**
 
-**✅ Outstanding Results:**
+**✅ Phase 1 Complete - Data Foundation:**
 - **859 compliance rules** successfully extracted from 13 regulatory documents
 - **100% processing success rate** across all agencies
 - **94.9% average confidence** in extracted rules
 - **Multi-agent architecture** fully operational with specialized domain expertise
+- **$0 cost** - Uses local Ollama (Llama 3.1 8B)
+
+**✅ Phase 2 Complete - Vector Database & Embeddings:**
+- **859 embeddings generated** using OpenAI text-embedding-3-small (1536 dimensions)
+- **JSON-based vector storage** in PostgreSQL (no pgvector extension needed)
+- **Agent-specific vector stores** for FDA, CPSC, and FTC
+- **Hybrid search** combining vector similarity + keyword matching
+- **100% coverage** - All 859 rules accessible through agent interfaces
+- **Performance benchmarked** - 1.4-2.1s query time (limited by OpenAI API latency)
+- **~$0.02 cost** - One-time embedding generation
 
 **🏛️ Agent-Specific Results:**
-- **FDA Agent:** 425 rules from 5 documents (food labeling, health claims, allergens)
-- **CPSC Agent:** 111 rules from 5 documents (toy safety, children's products)
-- **FTC Agent:** 323 rules from 3 documents (advertising, endorsements)
+- **FDA Agent:** 425 rules with embeddings (food labeling, health claims, allergens)
+- **CPSC Agent:** 111 rules with embeddings (toy safety, children's products)
+- **FTC Agent:** 323 rules with embeddings (advertising, endorsements)
 
-**🔧 Technical Achievements:**
-- ✅ **Local Ollama Integration:** Migrated from OpenAI to Llama 3.1 8B for reliable, cost-free processing
-- ✅ **Anti-Hallucination System:** Comprehensive validation with source quote verification
-- ✅ **Multi-Agent Architecture:** Specialized agents for FDA, CPSC, and FTC domains
-- ✅ **Database Backup System:** Multiple formats (SQL, JSON, CSV) for data protection
-- ✅ **Production Quality:** Clean repository, comprehensive .gitignore, optimized structure
-- ✅ **Rule Authenticity:** All 859 rules verified with real CFR references and regulatory content
+**📈 System Metrics:**
+- **Total Rules:** 859
+- **Embedding Coverage:** 100%
+- **Query Performance:** 1.4-2.1s average
+- **Similarity Threshold:** 0.5 (optimized)
+- **Total Cost:** ~$0.02 (one-time)
 
-### 🚀 **READY FOR PHASE 2:** Vector Database & Embeddings
+### 🚀 **READY FOR PHASE 3:** RAG Engine Development
 
 **Next Steps:**
-- Generate embeddings for all 859 compliance rules
-- Set up agent-specific vector databases
-- Build RAG retrieval system
-- Implement multi-agent coordination
+- Build individual compliance agents (FDA, CPSC, FTC)
+- Implement LLM integration for compliance analysis
+- Create decision engine with safety bias
+- Test end-to-end compliance assessment
 
 ## 🚀 Quick Start
 
@@ -78,106 +87,103 @@ E-commerce platforms need to verify that product listings comply with FDA, CPSC,
 - Python 3.12+ (tested with 3.12.10)
 - PostgreSQL 15+
 - **Ollama with Llama 3.1 8B model** (for local rule extraction)
+- **OpenAI API key** (for embeddings only, ~$0.02 cost)
 - Git for version control
-- ~~OpenAI API key~~ (migrated to local Ollama for reliability)
 
 ### Installation
 
-1. **Clone the repository**
+1. **Clone and setup**
    ```bash
    git clone https://github.com/yourusername/ecommerce-compliance-rag.git
    cd ecommerce-compliance-rag
-   ```
-
-2. **Set up virtual environment**
-   ```bash
    python -m venv compliance-rag-env
+   
    # Windows:
    .\compliance-rag-env\Scripts\Activate.ps1
    # Linux/Mac:
    source compliance-rag-env/bin/activate
-   ```
-
-3. **Install dependencies**
-   ```bash
+   
    pip install -r requirements.txt
    ```
 
-4. **Install and start Ollama**
+2. **Install Ollama**
    ```bash
-   # Install Ollama (visit https://ollama.ai for installation)
-   # Pull Llama 3.1 8B model
+   # Install from https://ollama.ai
    ollama pull llama3.1:8b
-   # Start Ollama server
-   ollama serve
+   ollama serve  # Keep running in separate terminal
    ```
 
-5. **Configure environment**
+3. **Configure environment**
    ```bash
    cp .env.example .env
-   # Edit .env with your actual configuration values:
-   # - DATABASE_URL=postgresql://postgres:your_password@localhost:5432/compliance_db
+   # Edit .env with:
+   # - DATABASE_URL=postgresql://postgres:password@localhost:5432/ecommerce_compliance
+   # - OPENAI_API_KEY=sk-your-key-here
    # - OLLAMA_MODEL=llama3.1:8b
-   # Note: No OpenAI API key needed - we use local Ollama!
    ```
 
-6. **Set up database**
-   ```bash
-   python scripts/setup_database.py
-   ```
+### Running the System
 
-7. **Process regulatory documents** (45-60 minutes with local Ollama)
-   ```bash
-   # Regulatory PDFs are already organized in regulatory_docs/{fda,cpsc,ftc}/
-   # Ensure Ollama is running: ollama serve
-   python scripts/process_documents.py
-   ```
+The system is organized into phases. Run each phase in order:
 
-8. **Create database backup** (recommended after processing)
-   ```bash
-   python scripts/backup_database.py
-   ```
+**Phase 1: Data Foundation** (45-60 minutes, $0 cost)
+```bash
+python run_phase1.py
+```
+Processes 13 regulatory documents and extracts 859 compliance rules.
 
-9. **Generate embeddings** (after document processing)
-   ```bash
-   python scripts/generate_embeddings.py
-   ```
+**Phase 2: Vector Database** (5-10 minutes, ~$0.02 cost)
+```bash
+python run_phase2.py
+```
+Generates embeddings and sets up agent-specific vector stores.
+
+**Phase 3: RAG Engine** (Coming Soon)
+```bash
+python run_phase3.py
+```
+
+See [QUICKSTART.md](QUICKSTART.md) for detailed instructions.
 
 ## 📁 Project Structure
 
 ```
 ecommerce-compliance-rag/
-├── agents/                     # Multi-agent compliance system
-│   ├── base_agent.py          # Base agent interface
-│   ├── fda_agent.py           # FDA compliance agent
-│   ├── cpsc_agent.py          # CPSC safety agent
-│   ├── ftc_agent.py           # FTC advertising agent
-│   └── orchestrator.py        # Agent coordination
+├── run_phase1.py              # ✅ Phase 1 runner (data foundation)
+├── run_phase2.py              # ✅ Phase 2 runner (vector database)
+├── run_phase3.py              # Phase 3 runner (RAG engine) - Coming soon
+├── QUICKSTART.md              # ✅ Quick start guide
+├── agents/                    # Multi-agent compliance system
+│   ├── vector_stores.py       # ✅ Agent-specific vector stores
+│   ├── base_agent.py          # ✅ Base agent interface
+│   ├── fda_agent.py           # FDA compliance agent (Phase 3)
+│   ├── cpsc_agent.py          # CPSC safety agent (Phase 3)
+│   ├── ftc_agent.py           # FTC advertising agent (Phase 3)
+│   └── orchestrator.py        # Agent coordination (Phase 3)
 ├── data_processing/           # Document processing pipeline
-│   ├── pdf_extractor.py       # PDF text extraction (pdfplumber + PyPDF2)
-│   ├── ollama_rule_parser.py  # Local Llama 3.1 8B rule extraction with anti-hallucination
-│   ├── rule_parser.py         # Legacy OpenAI parser (deprecated)
+│   ├── pdf_extractor.py       # ✅ PDF text extraction
+│   ├── ollama_rule_parser.py  # ✅ Local Llama 3.1 8B rule extraction
+│   ├── similarity_search.py   # ✅ Vector similarity search
 │   ├── text_processor.py      # Text preprocessing utilities
-│   └── embeddings.py          # Embedding generation
+│   └── embeddings.py          # Embedding generation utilities
 ├── database/                  # Database layer
-│   ├── models.py              # SQLAlchemy models (8 tables)
-│   ├── connection.py          # PostgreSQL connection management
+│   ├── models.py              # ✅ SQLAlchemy models (8 tables)
+│   ├── connection.py          # ✅ PostgreSQL connection management
 │   ├── operations.py          # CRUD operations
 │   └── vector_store.py        # Vector database operations
-├── config/                    # Configuration management
-│   ├── settings.py            # Application settings
-│   └── logging.py             # Logging configuration
-├── regulatory_docs/           # Regulatory document storage
-│   ├── fda/                   # FDA documents (5 documents)
-│   ├── cpsc/                  # CPSC documents (5 documents)
-│   └── ftc/                   # FTC documents (3 documents)
-├── scripts/                   # Production scripts
-│   ├── process_documents.py   # Main document processing pipeline
-│   ├── generate_embeddings.py # Embedding generation
-│   ├── setup_database.py      # Database initialization
-│   └── backup_database.py     # Database backup system
-├── tests/                     # Test framework
-└── compliance-rag-env/        # Virtual environment (not in git)
+├── scripts/                   # Individual phase scripts
+│   ├── setup_database.py      # ✅ Database initialization
+│   ├── process_documents.py   # ✅ Document processing
+│   ├── backup_database.py     # ✅ Database backup
+│   ├── generate_embeddings.py # ✅ Embedding generation
+│   ├── test_agent_vector_stores.py # ✅ Vector store testing
+│   └── optimize_vector_search.py # ✅ Performance optimization
+├── regulatory_docs/           # Source documents (13 PDFs)
+│   ├── fda/                   # ✅ 5 FDA documents
+│   ├── cpsc/                  # ✅ 5 CPSC documents
+│   └── ftc/                   # ✅ 3 FTC documents
+├── backups/                   # Database backups (gitignored)
+└── compliance-rag-env/        # Virtual environment (gitignored)
 ```
 
 ## � Loctal Ollama Integration
@@ -302,11 +308,23 @@ The system processes official regulatory documents from:
 - ✅ **Sub-Phase 1.4:** Multi-Agent Data Partitioning (100%)
 - ✅ **Sub-Phase 1.5:** Database Backup System (100%)
 
-### Phase 2: Vector Database and Embeddings 🚀 Ready to Start
-- Embedding generation for all compliance rules
-- Vector database setup (Pinecone or pgvector)
-- Similarity search implementation
-- Hybrid search optimization
+### Phase 2: Vector Database and Embeddings ✅ 100% Complete
+- ✅ **Sub-Phase 2.1:** Embedding Infrastructure (100%)
+  - Generated 859 embeddings using OpenAI text-embedding-3-small
+  - JSON-based vector storage in PostgreSQL
+  - Cosine similarity search implementation
+  - Query performance benchmarked
+- ✅ **Sub-Phase 2.2:** Agent-Specific Vector Stores (100%)
+  - FDAVectorStore with food/supplement specialization
+  - CPSCVectorStore with toy/children's product specialization
+  - FTCVectorStore with advertising/endorsement specialization
+  - Hybrid search (vector + keyword) for all agents
+  - MultiAgentVectorStore coordinator
+- ✅ **Sub-Phase 2.3:** Search Optimization (100%)
+  - Similarity thresholds optimized (0.5 for all agents)
+  - Hybrid search weights tested (pure vector performs best)
+  - Performance benchmarked across 5 product scenarios
+  - Comprehensive optimization report generated
 
 ### Phase 3: RAG Engine and Compliance Analysis ⏳ Pending
 - Multi-agent RAG implementation
