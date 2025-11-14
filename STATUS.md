@@ -65,7 +65,15 @@ python scripts/test_compliance_agents.py
 python scripts/test_end_to_end.py
 ```
 
-## 🎯 Next Steps: Phase 4
+## 🎯 Next Steps: Phase 3.5 (Backend Enhancements)
+
+- [ ] Parallel agent execution (async/await)
+- [ ] Database persistence for assessments
+- [ ] Product status management (APPROVED/PENDING_REVIEW/REJECTED)
+- [ ] Assessment caching (avoid re-processing)
+- [ ] Admin review backend (queue, approve/reject)
+
+## 🎯 Then: Phase 4 (API Development)
 
 - [ ] Build FastAPI REST endpoints
 - [ ] Implement batch processing
