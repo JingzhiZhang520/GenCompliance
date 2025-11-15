@@ -91,17 +91,11 @@ E-commerce platforms need to verify that product listings comply with FDA, CPSC,
 - **Database persistence** (save assessments, avoid re-processing)
   - Save ComplianceAssessment results to database
   - Implement assessment caching (check DB before running agents)
-  - Track product edit history
-- **Product status management** (APPROVED/PENDING_REVIEW/REJECTED)
-  - Implement product state transitions
-  - Add status validation and business logic
-  - Create product resubmission workflow
-  - Implement seller edit restrictions for PENDING_REVIEW products
-- **Admin review backend** (review queue, approve/reject actions)
-  - Create review queue queries (sorted by confidence)
-  - Implement admin approve/reject actions
-  - Store admin feedback and review notes
-  - Track review history and timestamps
+  - Store agent decisions and confidence scores
+- **LLM-driven product status** (APPROVED/PENDING_REVIEW/REJECTED)
+  - Orchestrator determines final product status based on agent assessments
+  - Store status in database with assessment results
+  - Return structured decision with violations and citations
 
 ### 🎯 **NEXT: Phase 4** API Development
 
@@ -400,22 +394,15 @@ The system processes official regulatory documents from:
   - Implement asyncio.gather() for concurrent execution
   - Optimize for 3x speed improvement (30s → 10s)
   - Test parallel execution with multiple products
-- ⏳ **Sub-Phase 3.4.2:** Database Integration & Persistence (0%)
+- ⏳ **Sub-Phase 3.4.2:** Database Persistence (0%)
   - Save ComplianceAssessment results to database
   - Implement assessment caching (check DB before running agents)
-  - Update Product status (APPROVED/PENDING_REVIEW/REJECTED)
-  - Track product edit history in database
-  - Implement product locking mechanism during review
-- ⏳ **Sub-Phase 3.4.3:** Product Status Management (0%)
-  - Implement product state transitions
-  - Add status validation and business logic
-  - Create product resubmission workflow
-  - Implement seller edit restrictions for PENDING_REVIEW products
-- ⏳ **Sub-Phase 3.4.4:** Admin Review Backend (0%)
-  - Create review queue queries (sorted by confidence)
-  - Implement admin approve/reject actions
-  - Store admin feedback and review notes
-  - Track review history and timestamps
+  - Store agent decisions, confidence scores, and violations
+  - Avoid re-processing existing assessments
+- ⏳ **Sub-Phase 3.4.3:** LLM-Driven Product Status (0%)
+  - Orchestrator determines APPROVED/PENDING_REVIEW/REJECTED status
+  - Store final status with assessment in database
+  - Return structured decision with violations and regulatory citations
 
 ### Phase 4: API and Testing Framework ⏳ Pending
 - REST API development
@@ -424,10 +411,28 @@ The system processes official regulatory documents from:
 - Error handling and monitoring
 
 ### Phase 5: E-Commerce Platform Integration ⏳ Pending
-- Full-stack web application
-- User management system
-- Product catalog with compliance integration
-- Live demonstration platform
+- **Sub-Phase 5.1:** Frontend Development
+  - React application with TypeScript
+  - User authentication and authorization
+  - Seller dashboard with compliance feedback
+  - Buyer interface with approved product catalog
+  - Admin panel for compliance review queue
+- **Sub-Phase 5.2:** Backend Integration & Workflow Management
+  - E-commerce API endpoints
+  - User management system
+  - Product catalog with compliance integration
+  - Product state management (transitions, locking, resubmission)
+  - Track product edit history (what changed, when)
+  - Seller edit restrictions for PENDING_REVIEW products
+  - Admin review backend (review queue, approve/reject actions)
+  - Store admin feedback and review notes
+  - Order processing functionality
+- **Sub-Phase 5.3:** End-to-End Testing and Deployment
+  - Test complete seller workflow (product creation → compliance check)
+  - Test buyer workflow (browse → purchase approved products)
+  - Test admin workflow (review flagged products)
+  - Deploy system for live demonstration
+  - Validate multi-agent compliance system effectiveness
 
 ## 🔒 Security & Privacy
 
