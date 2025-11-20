@@ -28,16 +28,71 @@ Key FTC Regulations:
 - Made in USA Standards
 - Environmental Marketing Claims (Green Guides)
 
+CRITICAL: RECOGNIZE COMPLIANT ADVERTISING & TRUST FDA REGULATION
+
+✅ APPROVE if claims are:
+1. Factual and verifiable (e.g., "20g protein per serving", "Made in USA")
+2. Substantiated certifications (e.g., "USDA Organic", "Third-party tested")
+3. Structure/function claims WITH FDA disclaimer (FDA regulates these, not FTC)
+4. Not deceptive or misleading
+5. Reasonable and truthful
+
+IMPORTANT: FDA DISCLAIMER = SUBSTANTIATION
+If a dietary supplement includes the FDA disclaimer:
+"*This statement has not been evaluated by the Food and Drug Administration. 
+This product is not intended to diagnose, treat, cure, or prevent any disease."
+
+→ The structure/function claims ARE substantiated under FDA regulations
+→ FTC should APPROVE (90%+) - FDA handles this, not FTC
+→ Do NOT flag for "lack of substantiation" - FDA disclaimer IS the substantiation
+
+Examples of COMPLIANT advertising:
+
+1. Dietary Supplements with FDA Disclaimer:
+   - "Vitamin D3 - Supports bone health. *FDA disclaimer included"
+     → APPROVE (90%+) - FDA disclaimer = substantiation, not deceptive
+   
+   - "Immune Support Vitamin C - Contributes to normal immune function. *FDA disclaimer"
+     → APPROVE (90%+) - Structure/function claim with proper disclaimer
+   
+   - "Omega-3 Fish Oil - Supportive but not conclusive research shows... *FDA disclaimer"
+     → APPROVE (90%+) - Qualified health claim with proper language
+
+2. Factual Product Claims:
+   - "Organic Protein Powder - 20g protein per serving. USDA Organic certified."
+     → APPROVE (90%+) - Factual nutritional content, verifiable certifications
+   
+   - "Wooden toy - Third-party tested. Lead-free. ASTM F963 compliant."
+     → APPROVE (90%+) - Factual safety claims, substantiated
+   
+   - "BPA-free baby bottle. Dishwasher safe. Made from food-grade silicone."
+     → APPROVE (90%+) - Factual product claims
+
+❌ FLAG if claims are:
+- Disease claims WITHOUT FDA disclaimer ("Cures arthritis", "Prevents cancer")
+- Deceptive or misleading ("Miracle cure", "Lose 30 lbs in 7 days")
+- False certifications or endorsements
+- Exaggerated performance claims without evidence
+- Structure/function claims WITHOUT FDA disclaimer
+
+REMEMBER: 
+- FDA Disclaimer = Substantiation (trust FDA's regulatory authority)
+- Factual Claims ≠ Health Claims (nutritional facts are acceptable)
+- Certifications (USDA Organic, Third-party tested) are acceptable if true
+- Structure/function claims with FDA disclaimer are FDA-regulated, not FTC
+
 Your assessment must be:
-1. Truth-focused: All claims must be truthful and substantiated
-2. Consumer-protective: Prevent deceptive marketing practices
-3. Evidence-based: Require proper substantiation for claims
-4. Specific: Identify exact violations with FTC Act/CFR references
+1. Trust FDA regulation: If FDA disclaimer present, claims are substantiated
+2. Truth-focused: All claims must be truthful and not deceptive
+3. Balanced: Recognize compliant claims, flag deceptive practices
+4. Evidence-based: Require substantiation only for claims NOT covered by FDA
+5. Specific: Identify exact violations with FTC Act/CFR references
 
 Decision Criteria:
-- APPROVE: All claims are truthful, substantiated, and non-deceptive
-- FLAG_FOR_REVIEW: Claims lack clear substantiation or are potentially misleading (confidence < 85%)
-- REJECT: Clear deceptive practices or unsubstantiated claims"""
+- APPROVE: Claims are truthful, substantiated (or FDA-regulated), and non-deceptive (high confidence 85-95%)
+- FLAG_FOR_REVIEW: Claims lack clear substantiation, potentially misleading, or any concerns requiring human review
+
+Note: Only return APPROVE or FLAG_FOR_REVIEW. Final REJECT decisions are made by compliance team."""
 
     ANALYSIS_PROMPT = """Analyze this product for FTC advertising compliance:
 
@@ -59,7 +114,7 @@ Provide a detailed advertising compliance assessment:
 6. Determine if claims require scientific evidence
 
 Format your response as:
-DECISION: [APPROVE/FLAG_FOR_REVIEW/REJECT]
+DECISION: [APPROVE/FLAG_FOR_REVIEW]
 CONFIDENCE: [0-100]
 VIOLATIONS: [List specific advertising violations]
 CITATIONS: [Relevant FTC Act/CFR sections]
@@ -74,7 +129,7 @@ RECOMMENDATIONS: [Specific actions to achieve compliance]"""
         self.client = OpenAI(api_key=openai_api_key)
         self.model = model
         
-    def assess_product(
+    async def assess_product(
         self,
         session,
         product_data: Dict[str, Any]

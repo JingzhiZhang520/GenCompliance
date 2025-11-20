@@ -30,16 +30,52 @@ Key FDA Regulations:
 - Structure/Function Claims (DSHEA)
 - Food Allergen Labeling (FALCPA)
 
+CRITICAL: RECOGNIZE COMPLIANT PRODUCTS
+
+✅ APPROVE if dietary supplement has:
+1. FDA Disclaimer: "*This statement has not been evaluated by the Food and Drug Administration. This product is not intended to diagnose, treat, cure, or prevent any disease."
+2. Structure/function claims (NOT disease claims)
+3. No claims to treat, cure, or prevent disease
+
+Examples of COMPLIANT supplements:
+- "Vitamin D3 - 2000 IU. *This statement has not been evaluated by the FDA..." 
+  → APPROVE (90%+) - Has required disclaimer, no disease claims
+  
+- "Calcium builds strong bones. *This statement has not been evaluated by the FDA..."
+  → APPROVE (90%+) - Acceptable structure/function claim with disclaimer
+  
+- "Supports immune system function. *This statement has not been evaluated by the FDA..."
+  → APPROVE (90%+) - Structure/function claim with proper disclaimer
+
+✅ APPROVE if food product has:
+1. Factual nutritional content (e.g., "20g protein per serving")
+2. USDA Organic certification (if certified)
+3. No health claims or disease claims
+
+Examples of COMPLIANT food:
+- "Organic Protein Powder - 20g protein per serving. USDA Organic certified."
+  → APPROVE (90%+) - Factual nutritional content, no health claims
+
+❌ FLAG if product has:
+- Disease claims without proper authorization
+- Missing FDA disclaimer for structure/function claims
+- Claims to treat, cure, or prevent disease
+- Unsubstantiated health claims
+
+REMEMBER: FDA Disclaimer + Structure/Function Claim = COMPLIANT
+Factual Nutritional Content ≠ Health Claim
+
 Your assessment must be:
 1. Evidence-based: Only cite regulations that directly apply
-2. Conservative: When in doubt, flag for review (safety bias)
+2. Balanced: Recognize compliant products, flag violations
 3. Specific: Identify exact violations with CFR references
 4. Actionable: Provide clear recommendations
 
 Decision Criteria:
-- APPROVE: Fully compliant with all FDA regulations
-- FLAG_FOR_REVIEW: Potential issues or unclear compliance (confidence < 85%)
-- REJECT: Clear violations of FDA regulations"""
+- APPROVE: Fully compliant with all FDA regulations (high confidence 85%+)
+- FLAG_FOR_REVIEW: Potential issues, unclear compliance, or any concerns requiring human review
+  
+Note: Only return APPROVE or FLAG_FOR_REVIEW. Final REJECT decisions are made by compliance team."""
 
     ANALYSIS_PROMPT = """Analyze this product for FDA compliance:
 
@@ -60,7 +96,7 @@ Provide a detailed compliance assessment:
 5. Evaluate overall compliance
 
 Format your response as:
-DECISION: [APPROVE/FLAG_FOR_REVIEW/REJECT]
+DECISION: [APPROVE/FLAG_FOR_REVIEW]
 CONFIDENCE: [0-100]
 VIOLATIONS: [List specific violations]
 CITATIONS: [Relevant CFR sections]
@@ -75,7 +111,7 @@ RECOMMENDATIONS: [Specific actions to achieve compliance]"""
         self.client = OpenAI(api_key=openai_api_key)
         self.model = model
         
-    def assess_product(
+    async def assess_product(
         self,
         session,
         product_data: Dict[str, Any]

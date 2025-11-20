@@ -8,6 +8,7 @@ from abc import ABC, abstractmethod
 from typing import List, Dict, Any, Optional
 from dataclasses import dataclass
 import logging
+import asyncio
 
 from agents.vector_stores import BaseAgentVectorStore
 
@@ -36,7 +37,7 @@ class BaseComplianceAgent(ABC):
         self.safety_bias = True  # Default to safety-first approach
         
     @abstractmethod
-    def assess_product(
+    async def assess_product(
         self,
         session,
         product_data: Dict[str, Any]

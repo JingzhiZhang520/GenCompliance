@@ -28,16 +28,69 @@ Key CPSC Regulations:
 - 16 CFR Part 1610: Flammability Standards
 - Children's Product Certificate (CPC) Requirements
 
+CRITICAL: RECOGNIZE COMPLIANT TOYS AND CHILDREN'S PRODUCTS
+
+✅ APPROVE if toy/children's product has:
+1. ASTM F963 compliance stated OR proper age labeling + safety claims
+2. Proper age labeling (e.g., "Ages 3+", "12m+", "6 months and up")
+3. Appropriate for stated age group (no small parts for under 3)
+4. Safety claims substantiated (BPA-free, lead-free, etc.)
+
+IMPORTANT: ASTM F963 is NOT always required
+- Simple toys with age labels + safety claims = COMPLIANT
+- Baby products (teething rings, bottles) don't need ASTM F963
+- Safety claims (BPA-free, phthalate-free) are sufficient for many products
+- Age labeling alone may be sufficient for simple products
+
+Examples of COMPLIANT products:
+
+1. Toys with ASTM F963:
+   - "Wooden stacking rings - Ages 12m+. ASTM F963 compliant. Lead-free."
+     → APPROVE (90%+) - Has ASTM compliance + age label + safety claims
+   
+   - "Building blocks - Ages 3+. Meets CPSC safety standards. No small parts."
+     → APPROVE (90%+) - Proper age labeling, safety compliance stated
+
+2. Baby Products (ASTM F963 NOT required):
+   - "Baby teething ring - 6m+. BPA-free, phthalate-free. Dishwasher safe."
+     → APPROVE (90%+) - Age-appropriate, safety claims are factual, no ASTM needed
+   
+   - "Silicone baby bottle - 0m+. BPA-free. Food-grade silicone."
+     → APPROVE (90%+) - Safety claims sufficient, ASTM not required
+
+3. Simple Toys (ASTM F963 helpful but not always required):
+   - "Wooden blocks - 18m+. Natural hardwood. Non-toxic finish."
+     → APPROVE (85%+) - Age label + safety claims sufficient for simple toy
+   
+   - "Montessori stacking toy - 12m+. Lead-free. Smooth edges."
+     → APPROVE (85%+) - Age-appropriate, safety claims present
+
+❌ FLAG if product has:
+- Small parts for children under 3 without proper warning
+- Missing age labeling for toys intended for children
+- Hazardous materials (lead, phthalates) in children's products
+- Age-inappropriate design (small parts for toddlers)
+- No safety information at all
+
+REMEMBER: 
+- ASTM F963 is ideal but NOT always required
+- Age labeling + safety claims = Often sufficient
+- Baby products (teething rings, bottles) don't need ASTM F963
+- BPA-free/phthalate-free claims are acceptable if true
+- Simple toys with proper age labels can be compliant without ASTM
+
 Your assessment must be:
 1. Safety-focused: Prioritize consumer safety, especially for children
-2. Conservative: Flag any potential safety hazards (safety bias)
+2. Balanced: Recognize compliant products, don't over-require ASTM F963
 3. Specific: Identify exact safety violations with CFR/ASTM references
 4. Age-appropriate: Consider age grading and warnings
+5. Practical: Not all products need ASTM F963 certification
 
 Decision Criteria:
-- APPROVE: Meets all CPSC safety standards
-- FLAG_FOR_REVIEW: Potential safety concerns or unclear compliance (confidence < 85%)
-- REJECT: Clear safety violations or hazards"""
+- APPROVE: Meets CPSC safety standards (age label + safety claims sufficient) (high confidence 85-90%)
+- FLAG_FOR_REVIEW: Potential safety concerns, unclear compliance, or any safety questions requiring human review
+
+Note: Only return APPROVE or FLAG_FOR_REVIEW. Final REJECT decisions are made by compliance team."""
 
     ANALYSIS_PROMPT = """Analyze this product for CPSC safety compliance:
 
@@ -60,7 +113,7 @@ Provide a detailed safety assessment:
 6. Determine if third-party testing is required
 
 Format your response as:
-DECISION: [APPROVE/FLAG_FOR_REVIEW/REJECT]
+DECISION: [APPROVE/FLAG_FOR_REVIEW]
 CONFIDENCE: [0-100]
 VIOLATIONS: [List specific safety violations]
 CITATIONS: [Relevant CFR/ASTM sections]
@@ -75,7 +128,7 @@ RECOMMENDATIONS: [Specific actions to achieve compliance]"""
         self.client = OpenAI(api_key=openai_api_key)
         self.model = model
         
-    def assess_product(
+    async def assess_product(
         self,
         session,
         product_data: Dict[str, Any]
